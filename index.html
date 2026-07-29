@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento Académico - Ingeniería en Alimentos UNLu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        unluRed: '#990000',
+                        unluDark: '#660000',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+ <header class="bg-unluRed text-white shadow-md border-b-4 border-unluDark">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center space-x-4">
+                <img src="logo-unlu.png" alt="Logo UNLu" class="h-12 w-12 object-contain bg-white rounded-lg p-1 shadow">
+                
+                <img src="logo-centro.png" alt="Logo Centro de Estudiantes" class="h-12 w-12 object-contain bg-white rounded-lg p-1 shadow">
+                
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold tracking-tight">Ingeniería en Alimentos - UNLu</h1>
+                    <p class="text-xs text-red-200">Seguimiento Académico y Control de Títulos</p>
+                </div>
+            </div>
+
+            <nav class="flex flex-wrap gap-2 justify-center">
+                <button onclick="switchTab('inicio')" id="btn-inicio" class="tab-btn px-4 py-2 rounded-lg bg-white text-unluRed font-semibold text-sm shadow transition"><i class="fa-solid fa-house mr-1"></i> Tablero & Títulos</button>
+                <button onclick="switchTab('materias')" id="btn-materias" class="tab-btn px-4 py-2 rounded-lg bg-red-800 text-white font-semibold text-sm hover:bg-red-700 transition"><i class="fa-solid fa-book mr-1"></i> Plan de Estudios</button>
+                <button onclick="switchTab('correlatividades')" id="btn-correlatividades" class="tab-btn px-4 py-2 rounded-lg bg-red-800 text-white font-semibold text-sm hover:bg-red-700 transition"><i class="fa-solid fa-route mr-1"></i> Correlatividades</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6 flex-grow max-w-7xl">
+
+        <section id="tab-inicio" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl shadow border-l-4 border-unluRed flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Avance Ing. Alimentos</p>
+                        <h3 id="stat-avance" class="text-2xl font-bold text-gray-800">0 / 49</h3>
+                        <p id="stat-porcentaje" class="text-xs text-gray-400">0% completado</p>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-full text-unluRed"><i class="fa-solid fa-chart-pie text-xl"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow border-l-4 border-blue-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Título Intermedio (Técnico)</p>
+                        <h3 id="stat-tecnico-faltan" class="text-2xl font-bold text-gray-800">Faltan --</h3>
+                        <p class="text-xs text-gray-400">1° a 5° cuat. + Micro. Gen.</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full text-blue-600"><i class="fa-solid fa-id-card text-xl"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow border-l-4 border-amber-500 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Promedio General</p>
+                        <h3 id="stat-promedio" class="text-2xl font-bold text-gray-800">-</h3>
+                        <p class="text-xs text-gray-400">Con notas y aplazos</p>
+                    </div>
+                    <div class="bg-amber-100 p-3 rounded-full text-amber-600"><i class="fa-solid fa-star text-xl"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow border-l-4 border-emerald-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Tiempo Estudiado</p>
+                        <h3 id="stat-tiempo-total" class="text-2xl font-bold text-gray-800">0 hrs</h3>
+                        <p class="text-xs text-gray-400">Cursada + Estudio Personal</p>
+                    </div>
+                    <div class="bg-emerald-100 p-3 rounded-full text-emerald-600"><i class="fa-solid fa-hourglass-half text-xl"></i></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800 mb-2 flex items-center">
+                            <i class="fa-solid fa-stopwatch text-unluRed mr-2"></i> Cronómetro de Estudio
+                        </h2>
+                        <p class="text-xs text-gray-500 mb-4">Selecciona una materia que estés <strong>Cursando</strong> para registrar tu tiempo.</p>
+                        
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Materia Activa (Solo Cursando):</label>
+                            <select id="cronometro-materia" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-unluRed focus:outline-none">
+                                <option value="">-- Selecciona una materia cursando --</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-gray-900 text-white rounded-xl p-6 text-center my-6 shadow-inner">
+                            <div id="display-cronometro" class="text-4xl font-mono tracking-wider font-bold">00:00:00</div>
+                            <p id="cronometro-estado" class="text-xs text-gray-400 mt-2">Detenido</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="iniciarCronometro()" id="btn-iniciar" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-semibold text-sm transition flex items-center justify-center">
+                            <i class="fa-solid fa-play mr-1"></i> Iniciar
+                        </button>
+                        <button onclick="pausarCronometro()" id="btn-pausar" class="bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold text-sm transition flex items-center justify-center">
+                            <i class="fa-solid fa-pause mr-1"></i> Pausar
+                        </button>
+                        <button onclick="guardarTiempoCronometro()" id="btn-guardar-tiempo" class="bg-unluRed hover:bg-red-800 text-white py-2 rounded-lg font-semibold text-sm transition flex items-center justify-center">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800 mb-2 flex items-center">
+                            <i class="fa-solid fa-book-open-reader text-unluRed mr-2"></i> Mis Materias Activas (Cursando)
+                        </h2>
+                        <p class="text-xs text-gray-500 mb-4">Control rápido de horas dedicadas a tus materias de este cuatrimestre.</p>
+                        
+                        <div id="lista-cursando-resumen" class="space-y-3 max-h-64 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-materias" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Plan de Estudios - Ingeniería en Alimentos (Plan Nuevo UNLu)</h2>
+                    <p class="text-xs text-gray-500">Gestiona el estado, notas e historial de tus exámenes finales por materia.</p>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <input type="text" id="buscar-materia" placeholder="Buscar materia..." oninput="filtrarMaterias()" class="border rounded-lg px-3 py-2 text-sm w-full md:w-64 focus:ring-2 focus:ring-unluRed focus:outline-none">
+                    <button onclick="resetearDatos()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-lg text-xs font-semibold transition" title="Reiniciar datos"><i class="fa-solid fa-rotate-right"></i></button>
+                </div>
+            </div>
+
+            <div id="contenedor-plan-estudios" class="space-y-8"></div>
+        </section>
+
+        <section id="tab-correlatividades" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow">
+                <h2 class="text-xl font-bold text-gray-800 mb-2">Estado de Correlatividades y Recomendador Inteligente</h2>
+                <p class="text-xs text-gray-500 mb-6">El sistema analiza tu situación académica actual y te sugiere cuáles materias cursar para optimizar tu avance.</p>
+                
+                <div class="bg-gradient-to-r from-red-50 to-amber-50 border border-red-200 rounded-xl p-5 mb-8 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-unluRed text-base flex items-center">
+                            <i class="fa-solid fa-brain mr-2"></i> Asistente IA: Recomendación de Cursada Óptima
+                        </h3>
+                        <button onclick="generarRecomendacionIA()" class="bg-unluRed hover:bg-red-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow transition">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Analizar mi avance
+                        </button>
+                    </div>
+                    <div id="ia-recomendacion-resultado" class="text-xs text-gray-700 space-y-2">
+                        <p class="text-gray-500 italic">Haz clic en "Analizar mi avance" para que la IA evalúe qué materias te destraban más pasarelas en la carrera.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="border rounded-xl p-4 bg-emerald-50/50">
+                        <h3 class="font-bold text-emerald-800 text-sm mb-3 flex items-center">
+                            <i class="fa-solid fa-circle-check mr-2"></i> Materias Habilitadas para Cursar
+                        </h3>
+                        <div id="materias-habilitadas-cursar" class="space-y-2 max-h-96 overflow-y-auto pr-2"></div>
+                    </div>
+                    <div class="border rounded-xl p-4 bg-blue-50/50">
+                        <h3 class="font-bold text-blue-800 text-sm mb-3 flex items-center">
+                            <i class="fa-solid fa-award mr-2"></i> Materias Habilitadas para Rendir Final
+                        </h3>
+                        <div id="materias-habilitadas-final" class="space-y-2 max-h-96 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-100 border-t py-4 text-center text-xs text-gray-500 mt-auto">
+        Universidad Nacional de Luján (UNLu) - Ingeniería en Alimentos | Creado para estudiantes
+    </footer>
+
+    <script>
+        const planEstudios = [
+            // I Cuatrimestre
+            { id: 1, codigo: "13017", nombre: "Introducción a la Química", cuat: 1, horasBase: 64, reqReg: [], reqAprob: [] },
+            { id: 2, codigo: "13014", nombre: "Matemática Básica", cuat: 1, horasBase: 96, reqReg: [], reqAprob: [] },
+            { id: 3, codigo: "13002", nombre: "Introducción a la Ingeniería en Alimentos", cuat: 1, horasBase: 48, reqReg: [], reqAprob: [] },
+            { id: 4, codigo: "13010", nombre: "Taller Integrador I (Anual)", cuat: 1, horasBase: 32, reqReg: [], reqAprob: [] },
+            { id: 5, codigo: "13012", nombre: "Principios de Biología y Ecología", cuat: 1, horasBase: 48, reqReg: [], reqAprob: [] },
+            { id: 6, codigo: "3934", nombre: "Sistemas de Representación", cuat: 1, horasBase: 48, reqReg: [], reqAprob: [] },
+
+            // II Cuatrimestre
+            { id: 7, codigo: "13933", nombre: "Química General e Inorgánica", cuat: 2, horasBase: 128, reqReg: [1], reqAprob: [] },
+            { id: 8, codigo: "13022", nombre: "Análisis Matemático I", cuat: 2, horasBase: 128, reqReg: [2], reqAprob: [] },
+            { id: 9, codigo: "13021", nombre: "Álgebra Lineal y Geometría", cuat: 2, horasBase: 96, reqReg: [2], reqAprob: [] },
+            { id: 10, codigo: "54", nombre: "Competencias Básicas en Informática", cuat: 2, horasBase: 0, reqReg: [], reqAprob: [] },
+            { id: 11, codigo: "53", nombre: "Competencias Básicas en Idioma Inglés", cuat: 2, horasBase: 0, reqReg: [], reqAprob: [] },
+
+            // III Cuatrimestre
+            { id: 12, codigo: "13906", nombre: "Química Orgánica", cuat: 3, horasBase: 112, reqReg: [7], reqAprob: [] },
+            { id: 13, codigo: "13908", nombre: "Física I", cuat: 3, horasBase: 96, reqReg: [8], reqAprob: [] },
+            { id: 14, codigo: "13923", nombre: "Análisis Matemático II", cuat: 3, horasBase: 128, reqReg: [8], reqAprob: [] },
+            { id: 15, codigo: "25380", nombre: "Principios de Economía", cuat: 3, horasBase: 64, reqReg: [3], reqAprob: [] },
+
+            // IV Cuatrimestre
+            { id: 16, codigo: "13904", nombre: "Química Analítica", cuat: 4, horasBase: 96, reqReg: [7], reqAprob: [] },
+            { id: 17, codigo: "13010", nombre: "Química Orgánica de Alimentos", cuat: 4, horasBase: 96, reqReg: [12], reqAprob: [] },
+            { id: 18, codigo: "13035", nombre: "Termodinámica", cuat: 4, horasBase: 96, reqReg: [13], reqAprob: [] },
+            { id: 19, codigo: "13909", nombre: "Física II", cuat: 4, horasBase: 96, reqReg: [14], reqAprob: [] },
+            { id: 20, codigo: "43044", nombre: "Organización Industrial", cuat: 4, horasBase: 64, reqReg: [15], reqAprob: [] },
+
+            // V Cuatrimestre
+            { id: 21, codigo: "13005", nombre: "Técnicas de Análisis Instrumental", cuat: 5, horasBase: 96, reqReg: [16], reqAprob: [] },
+            { id: 22, codigo: "13963", nombre: "Química Biológica", cuat: 5, horasBase: 96, reqReg: [5, 17], reqAprob: [1] },
+            { id: 23, codigo: "43938", nombre: "Fenómenos de Transporte", cuat: 5, horasBase: 64, reqReg: [14, 18], reqAprob: [1, 2] },
+            { id: 24, codigo: "43936", nombre: "Fisicoquímica", cuat: 5, horasBase: 64, reqReg: [7, 18], reqAprob: [1] },
+            { id: 25, codigo: "13974", nombre: "Estadística", cuat: 5, horasBase: 96, reqReg: [9], reqAprob: [] },
+            { id: 26, codigo: "13011", nombre: "Taller Integrador II (Anual)", cuat: 5, horasBase: 32, reqReg: [16, 4, 20], reqAprob: [] },
+
+            // VI Cuatrimestre
+            { id: 27, codigo: "13907", nombre: "Microbiología General", cuat: 6, horasBase: 96, reqReg: [22], reqAprob: [7, 13] },
+            { id: 28, codigo: "43942", nombre: "Nutrición", cuat: 6, horasBase: 80, reqReg: [22, 25], reqAprob: [] },
+            { id: 29, codigo: "43940", nombre: "Operaciones Unitarias I", cuat: 6, horasBase: 96, reqReg: [23], reqAprob: [5, 6] },
+            { id: 30, codigo: "13801", nombre: "Programación y Métodos Numéricos", cuat: 6, horasBase: 64, reqReg: [14], reqAprob: [] },
+            { id: 31, codigo: "23955", nombre: "Legislación Alimentaria y Ética Profesional", cuat: 6, horasBase: 64, reqReg: [], reqAprob: [], esRequisito10Aprobadas: true },
+
+            // VII Cuatrimestre
+            { id: 32, codigo: "43943", nombre: "Microbiología Industrial de Alimentos", cuat: 7, horasBase: 128, reqReg: [27, 31], reqAprob: [] },
+            { id: 33, codigo: "43954", nombre: "Análisis Sensorial", cuat: 7, horasBase: 32, reqReg: [28], reqAprob: [] },
+            { id: 34, codigo: "43945", nombre: "Bromatología I", cuat: 7, horasBase: 96, reqReg: [28, 31], reqAprob: [] },
+            { id: 35, codigo: "43941", nombre: "Operaciones Unitarias II", cuat: 7, horasBase: 96, reqReg: [29], reqAprob: [12] },
+            { id: 36, codigo: "43047", nombre: "Instalaciones y Servicios Industriales", cuat: 7, horasBase: 96, reqReg: [18], reqAprob: [] },
+            { id: 37, codigo: "43012", nombre: "Taller Integrador III (Anual)", cuat: 7, horasBase: 32, reqReg: [26, 27, 28], reqAprob: [] },
+
+            // VIII Cuatrimestre
+            { id: 38, codigo: "43956", nombre: "Toxicología de Alimentos", cuat: 8, horasBase: 32, reqReg: [34], reqAprob: [] },
+            { id: 39, codigo: "43946", nombre: "Bromatología II", cuat: 8, horasBase: 96, reqReg: [34], reqAprob: [] },
+            { id: 40, codigo: "43042", nombre: "Procesos Industriales", cuat: 8, horasBase: 128, reqReg: [32, 34, 35], reqAprob: [] },
+            { id: 41, codigo: "43817", nombre: "Planeamiento y control de recursos", cuat: 8, horasBase: 64, reqReg: [20, 25], reqAprob: [] },
+            { id: 42, codigo: "43818", nombre: "Gestión de la Calidad en Procesos Productivos", cuat: 8, horasBase: 64, reqReg: [26, 31], reqAprob: [] },
+            { id: 43, codigo: "43952", nombre: "Instrumental para el Control de Procesos", cuat: 8, horasBase: 32, reqReg: [36, 30], reqAprob: [] },
+
+            // IX Cuatrimestre
+            { id: 44, codigo: "43950", nombre: "Saneamiento", cuat: 9, horasBase: 64, reqReg: [32, 40], reqAprob: [] },
+            { id: 45, codigo: "43102", nombre: "Gestión de la Calidad en la Industria de Alimentos", cuat: 9, horasBase: 64, reqReg: [42], reqAprob: [] },
+            { id: 46, codigo: "43244", nombre: "Proyectos de Ingeniería (Anual)", cuat: 9, horasBase: 96, reqReg: [37, 6], reqAprob: [] },
+
+            // X Cuatrimestre
+            { id: 47, codigo: "43103", nombre: "Investigación y Desarrollo en Alimentos", cuat: 10, horasBase: 64, reqReg: [40, 38, 42], reqAprob: [] },
+            { id: 48, codigo: "43820", nombre: "Gestión Ambiental", cuat: 10, horasBase: 32, reqReg: [44], reqAprob: [] },
+            { id: 49, codigo: "43955", nombre: "Optimización de Procesos", cuat: 10, horasBase: 64, reqReg: [40], reqAprob: [] }
+        ];
+
+        let estadoAcademico = JSON.parse(localStorage.getItem('unlu_alimentos_estado')) || {};
+        let tiempoEstudio = JSON.parse(localStorage.getItem('unlu_alimentos_tiempo')) || {};
+
+        let cronometroInterval = null;
+        let segundosTranscurridos = 0;
+        let cronometroActivo = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarTodo();
+        });
+
+        function renderizarTodo() {
+            renderizarPlanEstudios();
+            actualizarEstadisticas();
+            actualizarSelectCursando();
+            renderizarCorrelatividades();
+        }
+
+        function switchTab(tabId) {
+            ['inicio', 'materias', 'correlatividades'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`btn-${t}`).classList.remove('bg-white', 'text-unluRed', 'shadow');
+                document.getElementById(`btn-${t}`).classList.add('bg-red-800', 'text-white');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`btn-${tabId}`).classList.remove('bg-red-800', 'text-white');
+            document.getElementById(`btn-${tabId}`).classList.add('bg-white', 'text-unluRed', 'shadow');
+        }
+
+        function getMateriaEstado(id) {
+            if (!estadoAcademico[id]) {
+                estadoAcademico[id] = { condicion: 'pendiente', notaPromo: '', finales: [] };
+            }
+            return estadoAcademico[id];
+        }
+
+        function cambiarCondicion(id, nuevaCondicion) {
+            let m = getMateriaEstado(id);
+            m.condicion = nuevaCondicion;
+            if (nuevaCondicion !== 'promocionado') m.notaPromo = '';
+            guardarStorage();
+            renderizarTodo();
+        }
+
+        function guardarNotaPromo(id, val) {
+            let m = getMateriaEstado(id);
+            m.notaPromo = parseFloat(val) || '';
+            guardarStorage();
+            actualizarEstadisticas();
+        }
+
+        function agregarFinal(id) {
+            let m = getMateriaEstado(id);
+            if (!m.finales) m.finales = [];
+            m.finales.push({ nota: '' });
+            guardarStorage();
+            renderizarPlanEstudios();
+        }
+
+        function actualizarNotaFinal(id, index, val) {
+            let m = getMateriaEstado(id);
+            let notaNum = parseFloat(val);
+            m.finales[index].nota = isNaN(notaNum) ? '' : notaNum;
+
+            let tieneAprobado = m.finales.some(f => f.nota !== '' && f.nota >= 4);
+            if (tieneAprobado) {
+                m.condicion = 'aprobado_final';
+            } else {
+                if (m.condicion === 'aprobado_final') {
+                    m.condicion = 'regular';
+                }
+            }
+
+            guardarStorage();
+            renderizarTodo();
+        }
+
+        function eliminarFinal(id, index) {
+            let m = getMateriaEstado(id);
+            m.finales.splice(index, 1);
+
+            let tieneAprobado = m.finales.some(f => f.nota !== '' && f.nota >= 4);
+            if (!tieneAprobado && m.condicion === 'aprobado_final') {
+                m.condicion = 'regular';
+            }
+
+            guardarStorage();
+            renderizarTodo();
+        }
+
+        function guardarStorage() {
+            localStorage.setItem('unlu_alimentos_estado', JSON.stringify(estadoAcademico));
+            localStorage.setItem('unlu_alimentos_tiempo', JSON.stringify(tiempoEstudio));
+        }
+
+        function renderizarPlanEstudios() {
+            const contenedor = document.getElementById('contenedor-plan-estudios');
+            contenedor.innerHTML = '';
+
+            for (let cuat = 1; cuat <= 10; cuat++) {
+                const materiasCuat = planEstudios.filter(m => m.cuat === cuat);
+                if (materiasCuat.length === 0) continue;
+
+                let htmlCuat = `
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <h3 class="text-lg font-bold text-unluRed border-b pb-2 mb-4"><i class="fa-solid fa-calendar-days mr-2"></i> ${cuat}° Cuatrimestre</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                `;
+
+                materiasCuat.forEach(mat => {
+                    let st = getMateriaEstado(mat.id);
+                    let badgeColor = 'bg-gray-100 text-gray-700';
+                    if (st.condicion === 'cursando') badgeColor = 'bg-amber-100 text-amber-800 border border-amber-300';
+                    else if (st.condicion === 'regular') badgeColor = 'bg-blue-100 text-blue-800 border border-blue-300';
+                    else if (st.condicion === 'promocionado') badgeColor = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+                    else if (st.condicion === 'aprobado_final') badgeColor = 'bg-purple-100 text-purple-800 border border-purple-300';
+                    else if (st.condicion === 'libre') badgeColor = 'bg-red-100 text-red-800 border border-red-300';
+
+                    htmlCuat += `
+                        <div class="border rounded-xl p-4 flex flex-col justify-between bg-gray-50/50 hover:shadow transition materia-card" data-nombre="${mat.nombre.toLowerCase()}">
+                            <div>
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="text-xs font-semibold text-gray-400">Código: ${mat.codigo}</span>
+                                    <span class="text-xs px-2 py-0.5 rounded-full font-bold ${badgeColor}">${formatCondicion(st.condicion)}</span>
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-sm mb-2">${mat.nombre}</h4>
+                                <p class="text-xs text-gray-500 mb-3"><i class="fa-solid fa-clock text-gray-400 mr-1"></i> Carga base: ${mat.horasBase} hrs</p>
+                            </div>
+
+                            <div class="space-y-3 pt-3 border-t">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Estado / Condición:</label>
+                                    <select onchange="cambiarCondicion(${mat.id}, this.value)" class="w-full border rounded-lg px-2 py-1 text-xs bg-white focus:ring-1 focus:ring-unluRed">
+                                        <option value="pendiente" ${st.condicion==='pendiente'?'selected':''}>Pendiente</option>
+                                        <option value="cursando" ${st.condicion==='cursando'?'selected':''}>Cursando</option>
+                                        <option value="regular" ${st.condicion==='regular'?'selected':''}>Regular</option>
+                                        <option value="promocionado" ${st.condicion==='promocionado'?'selected':''}>Promocionado</option>
+                                        <option value="aprobado_final" ${st.condicion==='aprobado_final'?'selected':''}>Aprobado por Final</option>
+                                        <option value="libre" ${st.condicion==='libre'?'selected':''}>Libre (Abandono)</option>
+                                    </select>
+                                </div>
+                    `;
+
+                    if (st.condicion === 'promocionado') {
+                        htmlCuat += `
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Nota de Promoción:</label>
+                                <input type="number" min="4" max="10" value="${st.notaPromo || ''}" onchange="guardarNotaPromo(${mat.id}, this.value)" placeholder="Ej: 8" class="w-full border rounded-lg px-2 py-1 text-xs">
+                            </div>
+                        `;
+                    } else if (st.condicion === 'regular' || st.condicion === 'aprobado_final' || st.condicion === 'libre') {
+                        htmlCuat += `
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-xs font-semibold text-gray-600">Exámenes Finales:</label>
+                                    <button onclick="agregarFinal(${mat.id})" class="text-xs text-unluRed font-bold hover:underline">+ Intento</button>
+                                </div>
+                                <div class="space-y-1">
+                        `;
+                        st.finales.forEach((fin, idx) => {
+                            let esAplazo = fin.nota !== '' && fin.nota < 4;
+                            htmlCuat += `
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-gray-500">#${idx+1}</span>
+                                    <input type="number" min="1" max="10" value="${fin.nota}" onchange="actualizarNotaFinal(${mat.id}, ${idx}, this.value)" placeholder="Nota" class="w-16 border rounded px-2 py-0.5 text-xs ${esAplazo?'border-red-500 text-red-600 font-bold':''}">
+                                    <button onclick="eliminarFinal(${mat.id}, ${idx})" class="text-gray-400 hover:text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `;
+                        });
+                        htmlCuat += `</div></div>`;
+                    }
+
+                    htmlCuat += `</div></div>`;
+                });
+
+                htmlCuat += `</div></div>`;
+                contenedor.innerHTML += htmlCuat;
+            }
+        }
+
+        function formatCondicion(c) {
+            const map = {
+                'pendiente': 'Pendiente',
+                'cursando': 'Cursando',
+                'regular': 'Regular',
+                'promocionado': 'Promocionado',
+                'aprobado_final': 'Aprobado (Final)',
+                'libre': 'Libre'
+            };
+            return map[c] || c;
+        }
+
+        function filtrarMaterias() {
+            let filtro = document.getElementById('buscar-materia').value.toLowerCase();
+            document.querySelectorAll('.materia-card').forEach(card => {
+                let nombre = card.getAttribute('data-nombre');
+                if (nombre.includes(filtro)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function actualizarEstadisticas() {
+            let totalMaterias = planEstudios.length;
+            let aprobadas = 0;
+            let sumaNotas = 0;
+            let cantNotas = 0;
+            let minutosPersonalesTotales = 0;
+
+            Object.keys(tiempoEstudio).forEach(id => {
+                minutosPersonalesTotales += tiempoEstudio[id];
+            });
+
+            let idsTecnico = planEstudios.filter(m => m.cuat <= 5 || m.id === 27).map(m => m.id);
+            let tecnicoFaltantes = 0;
+            idsTecnico.forEach(id => {
+                let st = getMateriaEstado(id);
+                if (!['promocionado', 'aprobado_final'].includes(st.condicion)) {
+                    tecnicoFaltantes++;
+                }
+            });
+
+            planEstudios.forEach(mat => {
+                let st = getMateriaEstado(mat.id);
+
+                if (['promocionado', 'aprobado_final'].includes(st.condicion)) {
+                    aprobadas++;
+                    if (st.condicion === 'promocionado' && st.notaPromo) {
+                        sumaNotas += Number(st.notaPromo);
+                        cantNotas++;
+                    } else if (st.condicion === 'aprobado_final' && st.finales) {
+                        st.finales.forEach(f => {
+                            if (f.nota !== '') {
+                                sumaNotas += Number(f.nota);
+                                cantNotas++;
+                            }
+                        });
+                    }
+                } else if (st.condicion === 'regular' || st.condicion === 'libre') {
+                    if (st.finales) {
+                        st.finales.forEach(f => {
+                            if (f.nota !== '') {
+                                sumaNotas += Number(f.nota);
+                                cantNotas++;
+                            }
+                        });
+                    }
+                }
+            });
+
+            let horasCursadaBase = 0;
+            planEstudios.forEach(mat => {
+                let st = getMateriaEstado(mat.id);
+                if (['cursando', 'promocionado', 'aprobado_final', 'regular'].includes(st.condicion)) {
+                    horasCursadaBase += mat.horasBase;
+                }
+            });
+
+            let horasTotalesEstudio = horasCursadaBase + Math.round(minutosPersonalesTotales / 60);
+
+            document.getElementById('stat-avance').innerText = `${aprobadas} / ${totalMaterias}`;
+            document.getElementById('stat-porcentaje').innerText = `${Math.round((aprobadas / totalMaterias) * 100)}% completado`;
+            
+            if (tecnicoFaltantes === 0) {
+                document.getElementById('stat-tecnico-faltan').innerText = "¡Completado!";
+            } else {
+                document.getElementById('stat-tecnico-faltan').innerText = `Faltan ${tecnicoFaltantes} mat.`;
+            }
+
+            document.getElementById('stat-promedio').innerText = cantNotas > 0 ? (sumaNotas / cantNotas).toFixed(2) : '-';
+            document.getElementById('stat-tiempo-total').innerText = `${horasTotalesEstudio} hrs`;
+            
+            renderizarResumenCursando();
+        }
+
+        // CRONÓMETRO
+        function actualizarSelectCursando() {
+            const select = document.getElementById('cronometro-materia');
+            select.innerHTML = '<option value="">-- Selecciona una materia cursando --</option>';
+            
+            planEstudios.forEach(mat => {
+                let st = getMateriaEstado(mat.id);
+                if (st.condicion === 'cursando') {
+                    let opt = document.createElement('option');
+                    opt.value = mat.id;
+                    opt.innerText = mat.nombre;
+                    select.appendChild(opt);
+                }
+            });
+        }
+
+        function renderizarResumenCursando() {
+            const resumen = document.getElementById('lista-cursando-resumen');
+            resumen.innerHTML = '';
+            let cursandoIds = planEstudios.filter(m => getMateriaEstado(m.id).condicion === 'cursando');
+
+            if (cursandoIds.length === 0) {
+                resumen.innerHTML = `<p class="text-xs text-gray-400">No hay materias en curso actualmente. Cambiá el estado de alguna materia en el Plan de Estudios.</p>`;
+                return;
+            }
+
+            cursandoIds.forEach(mat => {
+                let tiempoM = tiempoEstudio[mat.id] || 0;
+                resumen.innerHTML += `
+                    <div class="border rounded-xl p-3 bg-amber-50/40 border-amber-200 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-gray-800 text-xs">${mat.nombre}</h4>
+                            <p class="text-[11px] text-gray-500">Estudio personal: ${Math.round(tiempoM/60)} hrs (${tiempoM} mins)</p>
+                        </div>
+                        <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-full">Cursando</span>
+                    </div>
+                `;
+            });
+        }
+
+        function iniciarCronometro() {
+            let materiaId = document.getElementById('cronometro-materia').value;
+            if (!materiaId) {
+                alert('Por favor, selecciona una materia en estado "Cursando" para iniciar el cronómetro.');
+                return;
+            }
+            if (cronometroActivo) return;
+
+            cronometroActivo = true;
+            document.getElementById('cronometro-estado').innerText = 'Cronómetro en ejecución...';
+            document.getElementById('cronometro-materia').disabled = true;
+
+            cronometroInterval = setInterval(() => {
+                segundosTranscurridos++;
+                let hrs = Math.floor(segundosTranscurridos / 3600).toString().padStart(2, '0');
+                let mins = Math.floor((segundosTranscurridos % 3600) / 60).toString().padStart(2, '0');
+                let secs = (segundosTranscurridos % 60).toString().padStart(2, '0');
+                document.getElementById('display-cronometro').innerText = `${hrs}:${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function pausarCronometro() {
+            if (!cronometroActivo) return;
+            clearInterval(cronometroInterval);
+            cronometroActivo = false;
+            document.getElementById('cronometro-estado').innerText = 'Pausado';
+        }
+
+        function guardarTiempoCronometro() {
+            if (segundosTranscurridos === 0) {
+                alert('No hay tiempo registrado para guardar.');
+                return;
+            }
+            let materiaId = document.getElementById('cronometro-materia').value;
+            if (!materiaId) return;
+
+            pausarCronometro();
+            let minutosNuevos = Math.round(segundosTranscurridos / 60);
+            if (!tiempoEstudio[materiaId]) tiempoEstudio[materiaId] = 0;
+            tiempoEstudio[materiaId] += minutosNuevos;
+
+            segundosTranscurridos = 0;
+            document.getElementById('display-cronometro').innerText = '00:00:00';
+            document.getElementById('cronometro-estado').innerText = `¡Guardado exitosamente (+${minutosNuevos} mins)!`;
+            document.getElementById('cronometro-materia').disabled = false;
+
+            guardarStorage();
+            actualizarEstadisticas();
+        }
+
+        // CORRELATIVIDADES & IA
+        function obtenerHabilitadasCursar() {
+            let cantidadAprobadasTotal = planEstudios.filter(m => ['promocionado', 'aprobado_final'].includes(getMateriaEstado(m.id).condicion)).length;
+            let habilitadas = [];
+
+            planEstudios.forEach(mat => {
+                let st = getMateriaEstado(mat.id);
+                if (['promocionado', 'aprobado_final', 'cursando', 'libre'].includes(st.condicion)) return;
+
+                let puedeCursar = true;
+                mat.reqReg.forEach(reqId => {
+                    let reqSt = getMateriaEstado(reqId);
+                    if (!['regular', 'promocionado', 'aprobado_final'].includes(reqSt.condicion)) {
+                        puedeCursar = false;
+                    }
+                });
+
+                if (mat.esRequisito10Aprobadas && cantidadAprobadasTotal < 10) {
+                    puedeCursar = false;
+                }
+
+                if (puedeCursar) {
+                    habilitadas.push(mat);
+                }
+            });
+            return habilitadas;
+        }
+
+        function renderizarCorrelatividades() {
+            const divCursar = document.getElementById('materias-habilitadas-cursar');
+            const divFinal = document.getElementById('materias-habilitadas-final');
+            divCursar.innerHTML = '';
+            divFinal.innerHTML = '';
+
+            let habilitadasCursar = obtenerHabilitadasCursar();
+            habilitadasCursar.forEach(mat => {
+                divCursar.innerHTML += `<div class="p-2 bg-white border rounded-lg text-xs font-semibold text-gray-800 shadow-sm">${mat.nombre} <span class="text-gray-400 font-normal">(${mat.cuat}° Cuat.)</span></div>`;
+            });
+
+            planEstudios.forEach(mat => {
+                let st = getMateriaEstado(mat.id);
+                if (['promocionado', 'aprobado_final', 'libre'].includes(st.condicion)) return;
+
+                let puedeFinal = true;
+                mat.reqAprob.forEach(reqId => {
+                    let reqSt = getMateriaEstado(reqId);
+                    if (!['promocionado', 'aprobado_final'].includes(reqSt.condicion)) {
+                        puedeFinal = false;
+                    }
+                });
+
+                if (puedeFinal && (st.condicion === 'regular' || st.condicion === 'cursando')) {
+                    divFinal.innerHTML += `<div class="p-2 bg-white border rounded-lg text-xs font-semibold text-gray-800 shadow-sm">${mat.nombre} <span class="text-gray-400 font-normal">(${mat.cuat}° Cuat.)</span></div>`;
+                }
+            });
+
+            if (divCursar.innerHTML === '') divCursar.innerHTML = `<p class="text-xs text-gray-400">No hay nuevas materias habilitadas para cursar.</p>`;
+            if (divFinal.innerHTML === '') divFinal.innerHTML = `<p class="text-xs text-gray-400">No tienes materias regulares listas para rendir final.</p>`;
+        }
+
+        function generarRecomendacionIA() {
+            let habilitadas = obtenerHabilitadasCursar();
+            let container = document.getElementById('ia-recomendacion-resultado');
+
+            if (habilitadas.length === 0) {
+                container.innerHTML = `<p class="text-gray-600 font-semibold">🔍 No tienes materias habilitadas para cursar en este momento.</p>`;
+                return;
+            }
+
+            let conPeso = habilitadas.map(mat => {
+                let destraba = planEstudios.filter(m => m.reqReg.includes(mat.id)).length;
+                return { mat, destraba };
+            });
+
+            conPeso.sort((a, b) => b.destraba - a.destraba);
+            let top3 = conPeso.slice(0, 3);
+
+            let html = `
+                <p class="font-semibold text-gray-800">🤖 Análisis completado. Basado en las correlatividades:</p>
+                <ul class="list-disc list-inside space-y-1 mt-2">
+            `;
+
+            top3.forEach((item) => {
+                html += `<li><strong class="text-unluRed">${item.mat.nombre}</strong>: Destraba <strong>${item.destraba} materias</strong> futuras.</li>`;
+            });
+
+            html += `</ul>`;
+            container.innerHTML = html;
+        }
+
+        function resetearDatos() {
+            if (confirm('¿Estás seguro de reiniciar todos los datos guardados?')) {
+                localStorage.clear();
+                estadoAcademico = {};
+                tiempoEstudio = {};
+                renderizarTodo();
+            }
+        }
+    </script>
+</body>
+</html>
